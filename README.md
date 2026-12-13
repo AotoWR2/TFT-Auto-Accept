@@ -1,14 +1,16 @@
 # TFT Queue
 
+[![Download latest Windows installer (x64)](download.svg)](https://github.com/AotoWR2/TFT-Queue/releases/latest/download/TFTQueue-Setup-x64.exe)
+
 A Windows companion for standalone Teamfight Tactics. It watches new queue events in TFT's local log, visually locates your captured Accept button and checks the log for confirmation. Test mode lets you verify detection before allowing clicks.
 
 ![TFT Queue 1.0 on first launch](preview.png)
 
 ## Install on Windows 10 or 11 x64
 
-Download **TFTQueue-1.0-Setup-x64.exe** from Releases. Setup installs for the current Windows user with a Start menu entry and optional desktop shortcut. Python is bundled. The executable is unsigned.
+Use the download button above for the latest Windows installer. Setup installs for the current Windows user with a Start menu entry and optional desktop shortcut. Python is bundled. The executable is unsigned.
 
-For portable use, extract **TFTQueue-1.0-portable-x64.zip** completely. Keep the executable beside its `_internal` folder. Exit any older copy from the tray first. Both editions share the same local settings.
+For portable use, extract the portable ZIP from the [latest release](https://github.com/AotoWR2/TFT-Queue/releases/latest) completely. Keep the executable beside its `_internal` folder. Exit any older copy from the tray first. Both editions share the same local settings.
 
 ## First queue
 
@@ -37,7 +39,7 @@ Use Windows x64, Python 3.12 x64 with the Python launcher, and PowerShell. Run `
 
 Run the suite with `./.venv/Scripts/python.exe -m unittest discover -s tests -v`. The tests use simulated logs and mocked mouse input.
 
-To build both downloads, install Inno Setup 6 and run `./build.ps1`. The script runs the tests, bundles the app with PyInstaller and generates the installer and portable ZIP in `dist/`. Attach those two artifacts to a GitHub Release.
+To build both downloads, install Inno Setup 6 and run `./build.ps1`. The script runs the tests, bundles the app with PyInstaller and generates the installer and portable ZIP in `dist/`. Attach `TFTQueue-Setup-x64.exe` and the portable ZIP to each GitHub Release. Keep that exact installer filename so the download button works. The versioned EXE is an identical copy.
 
 ## Background use in 1.0
 

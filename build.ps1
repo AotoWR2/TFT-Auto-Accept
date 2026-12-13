@@ -14,4 +14,5 @@ if ($LASTEXITCODE) { throw "License collection failed" }
 Copy-Item -LiteralPath START-HERE.txt -Destination dist/v1.0/TFTQueue -Force
 & $compiler /Qp installer.iss
 if ($LASTEXITCODE) { throw 'Installer compilation failed' }
+Copy-Item -LiteralPath dist/TFTQueue-1.0-Setup-x64.exe -Destination dist/TFTQueue-Setup-x64.exe -Force
 Compress-Archive -Path dist/v1.0/TFTQueue -DestinationPath dist/TFTQueue-1.0-portable-x64.zip -Force
