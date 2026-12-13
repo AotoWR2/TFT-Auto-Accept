@@ -1,0 +1,22 @@
+TFT Queue 1.0 | Windows x64
+
+Install with the setup EXE or extract the entire portable ZIP.
+Open the ? button or press F1 for the visual guide. Keep TFT visible. Start both applications normally.
+
+1. Choose Capture Accept on next queue pop and queue manually.
+2. Select the Accept button including its text and border on the frozen image.
+   Accept the actual match yourself during setup.
+3. Switch Auto-accept on with Test mode checked. Check Activity for a match.
+4. Switch it off, clear Test mode, then switch it on for real clicks.
+5. Check Activity for confirmation from the TFT log or the accepted screen.
+
+F8 captures a visible button while idle. F9 stops monitoring.
+Closing the window keeps the app in the tray. Quit exits completely.
+Monitoring starts off every time. Each PC needs its own capture.
+Minimized operation is unreliable. Re-capture after changing UI scale or language.
+Settings and diagnostics are in %LOCALAPPDATA%\TFTQueue.
+This unofficial tool is not endorsed by Riot Games.
+
+Version 1.0 can re-aim during movement. Avoid holding mouse buttons.
+Background targeting is experimental. Keep TFT visible if it fails.
+Activity shows scan timing and whether TFT is visible without focus.

@@ -1,0 +1,50 @@
+# TFT Queue
+
+A Windows companion for standalone Teamfight Tactics. It watches new queue events in TFT's local log, visually locates your captured Accept button and checks the log for confirmation. Test mode lets you verify detection before allowing clicks.
+
+![TFT Queue 1.0 on first launch](preview.png)
+
+## Install on Windows 10 or 11 x64
+
+Download **TFTQueue-1.0-Setup-x64.exe** from Releases. Setup installs for the current Windows user with a Start menu entry and optional desktop shortcut. Python is bundled. The executable is unsigned.
+
+For portable use, extract **TFTQueue-1.0-portable-x64.zip** completely. Keep the executable beside its `_internal` folder. Exit any older copy from the tray first. Both editions share the same local settings.
+
+## First queue
+
+Select **?** or press **F1** for the four-step illustrated guide. Its second page shows the capture area, then your own saved button once configured.
+
+![Button selection example](guide-preview.png)
+
+1. Keep TFT visible. Choose **Capture Accept on next queue pop** and queue manually.
+2. Drag a rectangle around Accept on the frozen screenshot, including the text and border. The real queue timer continues. Accept the first match yourself.
+3. Enable **Auto-accept** with **Test mode** checked. Look for `TEST: Accept located` during the next queue pop. You still need to accept manually.
+4. Switch monitoring off, uncheck Test mode and switch monitoring on again to allow clicks. Activity reports whether TFT confirmed acceptance.
+
+**F8** captures a visible TFT window while monitoring is off. **F9** stops monitoring. Closing the window hides it in the tray. Use **Quit** to exit. Each launch starts inactive with Test mode enabled.
+
+## Limitations and data
+
+- Keep TFT visible and the desktop unlocked. Restoring a minimized window can fail. The app can take focus and move your mouse. Run both apps with normal permissions where possible.
+- Capture the button on each PC. Repeat after changing language, UI scale or appearance if detection fails. Each attempt requires a stable visual match. The tool rechecks the log and button during hover. It retries only while Accept remains visible and stable, until half a second before the reported deadline (9.5 seconds maximum). If the pointer moves, the tool re-aims once after verification and skips the press if it still misses. Holding mouse buttons or modifier keys pauses input. A fresh confirmation or cancellation stops retries. If the confirmation line is missing, Windows OCR checks the central popup area locally for an explicit accepted message in English, German, French or Spanish. Recognition depends on installed OCR languages and the actual wording. Disappearance alone never counts as success. A fresh log event is still required to start monitoring a popup.
+- The default log is `%LOCALAPPDATA%\TFT\Saved\Logs\TFT.log`. Use **Choose TFT log** if needed. No Riot API credentials are required.
+- The capture, preferences and diagnostics stay under `%LOCALAPPDATA%\TFTQueue`. Clear empties the visible activity list. Uninstall through Windows Settings → Apps. Remove the settings folder separately to reset the profile.
+- This is an unofficial project with no Riot Games endorsement. Check [Riot's terms](https://www.riotgames.com/en/terms-of-service) before using automation.
+
+## Run and build from source
+
+Use Windows x64, Python 3.12 x64 with the Python launcher, and PowerShell. Run `./run.ps1` to create the virtual environment, install dependencies and start the app.
+
+Run the suite with `./.venv/Scripts/python.exe -m unittest discover -s tests -v`. The tests use simulated logs and mocked mouse input.
+
+To build both downloads, install Inno Setup 6 and run `./build.ps1`. The script runs the tests, bundles the app with PyInstaller and generates the installer and portable ZIP in `dist/`. Attach those two artifacts to a GitHub Release.
+
+## Background use in 1.0
+
+The tool requests restoration and foreground focus on a fresh ready check. If TFT is visible without focus, it scans the visible client area and checks that TFT owns the target. For a covered window it tries a window-only capture. Both background paths send messages only to the TFT window. Activity includes scan numbers, elapsed time and capture mode. The expected button size is checked first, with periodic full searches across all scales. Activity labels this as “TFT window (background)”. The game may return a blank image or ignore window messages. A minimized client still has to restore. Keep TFT visible for the most reliable operation.
+
+Live tests of the same queue logic in v0.9 confirmed acceptance while TFT was visible without focus. In the covered-window test, TFT became visible before acceptance. Acceptance while fully covered or minimized remains unverified.
+
+## Third-party software
+
+The Windows packages include dependency notices and license texts in the `licenses` folder. These apply to their respective components.

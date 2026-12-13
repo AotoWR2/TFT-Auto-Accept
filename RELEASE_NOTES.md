@@ -1,0 +1,21 @@
+# TFT Queue 1.0
+
+TFT Queue watches the standalone TFT client’s local log for a queue pop, finds your captured Accept button and checks whether the match was accepted. This release packages the queue behavior tested in v0.9.
+
+## Windows 10 and 11 x64
+
+Quit any older copy from the system tray first. Your saved capture and settings carry over on the same PC.
+
+- **TFTQueue-1.0-Setup-x64.exe** installs for your Windows account and adds a Start menu entry.
+- **TFTQueue-1.0-portable-x64.zip** runs without installation. Extract the whole ZIP and open TFTQueue.exe.
+- **SHA256SUMS.txt** lists the checksums for both downloads.
+
+Both editions include Python. The executables are unsigned, so Windows may show a warning.
+
+## First use
+
+Press **F1** for the illustrated guide. Capture Accept on your own PC and try Test mode before allowing clicks. Monitoring starts off and Test mode starts enabled each time you launch. Press **F9** to stop monitoring.
+
+Keep TFT visible for best results. The app can bring TFT forward and move the pointer. In live testing, TFT accepted without focus after becoming visible. Fully covered and minimized operation remains unreliable.
+
+This is an unofficial tool. Review Riot’s terms before using automation.
