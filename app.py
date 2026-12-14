@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json
+from io import BytesIO
 import os
 import sys
 import threading
@@ -8,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 import windows as win
+from profile_data import settings, safe_crop, valid_log, valid_size, safe_error, save_bytes
 from guide import Guide
 from confirmation import visual_acceptance, unchanged_target
 from core import ready_seconds, LogTail, event, locate, age_seconds
@@ -22,13 +24,8 @@ DATA.mkdir(parents=True,exist_ok=True)
 DEFAULT_LOG = str(Path(os.environ.get('LOCALAPPDATA',''))/'TFT/Saved/Logs/TFT.log')
 
 def load_config():
-    try:
-        value = json.loads((DATA/'settings.json').read_text())
-        if isinstance(value,dict):
-            return value
-    except (OSError,ValueError):
-        pass
-    return {}
+    return settings(DATA)
+
 
 class Worker(QObject):
     message = Signal(str)
@@ -48,9 +45,18 @@ class Worker(QObject):
 
     def run(self, config, calibration, dry):
         try:
-            tail = LogTail(config.get('log',DEFAULT_LOG))
+            path = config.get('log', DEFAULT_LOG)
+            if not valid_log(path):
+                self.message.emit('Select a local TFT log before monitoring.')
+                return
+            tail = LogTail(path)
             tail.read()
-            template = None if calibration else np.array(Image.open(DATA/'accept.png').convert('RGB'))
+            if not calibration:
+                image = safe_crop(DATA/'accept.png', config.get('size'))
+                if image is None or not valid_size(config.get('size')):
+                    self.message.emit('Invalid saved button. Capture Accept again.')
+                    return
+                template = np.array(image)
             pending = 0.0
             clicked = False
             attempts = 0
@@ -99,7 +105,7 @@ class Worker(QObject):
                 poll()
                 now = time.monotonic()
                 hwnd = win.find_window()
-                status = 'Waiting for TFT' if not hwnd else ('Waiting for log file' if not tail.path.exists() else 'Watching queue')
+                status = 'Waiting for verified TFT' if not hwnd else ('Waiting for log file' if not tail.path.exists() else 'Watching queue')
                 if status != last_status:
                     self.state.emit(status)
                     last_status = status
@@ -110,7 +116,7 @@ class Worker(QObject):
                     pending = 0
                     continue
                 if not hwnd:
-                    reason = 'No unique TFT window found'
+                    reason = 'No unique verified TFT window found'
                     continue
                 if now<next_attempt:
                     continue
@@ -135,7 +141,7 @@ class Worker(QObject):
                         frame, rect = capture_frame(hwnd)
                 except OSError as exc:
                     previous = None
-                    reason = str(exc)
+                    reason = safe_error(exc)
                     if scans == 1 or scans % 10 == 0:
                         self.message.emit(f'Scan {scans} (+{time.monotonic()-started:.2f}s) {reason}')
                     continue
@@ -223,7 +229,7 @@ class Worker(QObject):
                     reason = 'Click guard blocked input: target changed, cursor moved or input busy'
                     self.message.emit(reason+'; rechecking before retry.')
         except Exception as exc:
-            self.message.emit(f'Stopped: {exc}')
+            self.message.emit(f'Stopped: {safe_error(exc)}')
         finally:
             self.stopped.emit()
 
@@ -279,7 +285,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.config = load_config()
         self.running = False
-        self.setWindowTitle('TFT Queue 1.0')
+        self.setWindowTitle('TFT Queue 1.1')
         self.setFixedWidth(416)
         root = QWidget()
         self.setCentralWidget(root)
@@ -303,7 +309,7 @@ class MainWindow(QMainWindow):
         titles = QVBoxLayout()
         titles.setSpacing(1)
         titles.addWidget(label('TFT Queue','font-size:21px;font-weight:700;'))
-        titles.addWidget(label('Standalone client  /  v1.0',muted))
+        titles.addWidget(label('Standalone client  /  v1.1',muted))
         top.addLayout(titles)
         top.addStretch()
         help_button = QPushButton('?')
@@ -407,13 +413,15 @@ class MainWindow(QMainWindow):
 
     def profile_ready(self):
         size = self.config.get('size')
-        return (DATA/'accept.png').exists() and isinstance(size,list) and len(size)==2 and all(isinstance(x,int) and x>0 for x in size)
+        return valid_size(size) and safe_crop(DATA/'accept.png', size) is not None
 
     def note(self,text):
         self.log.append(f'{time.strftime("%H:%M:%S")}  {text}')
         self.log.verticalScrollBar().setValue(self.log.verticalScrollBar().maximum())
         try:
             path = DATA/'diagnostics.txt'
+            if path.is_symlink():
+                return
             if path.exists() and path.stat().st_size>256000:
                 path.write_text('')
             with path.open('a',encoding='utf-8') as f:
@@ -422,13 +430,17 @@ class MainWindow(QMainWindow):
             pass
 
     def save(self):
-        temp = DATA/'settings.tmp'
-        temp.write_text(json.dumps(self.config,indent=2))
-        temp.replace(DATA/'settings.json')
+        try:
+            save_bytes(DATA/'settings.json', json.dumps(self.config,indent=2).encode())
+        except OSError:
+            self.note('Could not save settings. Check the settings folder.')
 
     def choose_log(self):
         path,_ = QFileDialog.getOpenFileName(self,'Select TFT.log',self.config.get('log',DEFAULT_LOG),'TFT logs (*.log)')
         if path:
+            if not valid_log(path):
+                self.note('Choose a local .log file.')
+                return
             self.config['log'] = path
             self.save()
             self.note('Log location updated.')
@@ -480,7 +492,13 @@ class MainWindow(QMainWindow):
     def crop(self,frame):
         dialog = CropDialog(frame,self)
         if dialog.exec()==QDialog.DialogCode.Accepted:
-            Image.fromarray(dialog.crop).save(DATA/'accept.png')
+            try:
+                encoded = BytesIO()
+                Image.fromarray(dialog.crop).save(encoded, format='PNG')
+                save_bytes(DATA/'accept.png', encoded.getvalue())
+            except OSError:
+                self.note('Could not save the capture. Check the settings folder.')
+                return
             self.config['size'] = [frame.shape[1],frame.shape[0]]
             self.save()
             self.note('Accept profile saved. Use Test mode on your next queue pop.')
@@ -503,7 +521,7 @@ class MainWindow(QMainWindow):
                 frame,_ = win.capture(hwnd)
                 self.crop(frame)
             except OSError as exc:
-                self.note(str(exc))
+                self.note(safe_error(exc))
 
     def closeEvent(self,e):
         e.ignore()
@@ -563,7 +581,7 @@ def main():
                     result = pool.submit(visual_acceptance, frame).result(timeout=8)
                     (DATA/'ocr-check.txt').write_text(str(result))
             except Exception as exc:
-                (DATA/'ocr-check.txt').write_text(repr(exc))
+                (DATA/'ocr-check.txt').write_text(safe_error(exc))
             window.quit()
         QTimer.singleShot(200,preview_guide)
     if '--preview' in sys.argv:

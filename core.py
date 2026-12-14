@@ -20,26 +20,39 @@ def age_seconds(line: str, now: datetime | None = None):
         return float('inf')
     return ((now or datetime.now(timezone.utc)) - at).total_seconds()
 
+RECORD = re.compile(
+    r'\[\s*[0-9]{1,10}\]TFT: \[(Standalone|Client)\] '
+    r'(TFTLobbySubsystem|TFTPartiesService)_[0-9]{1,20}: ([^\r\n]+)'
+)
+
 def event(line: str, now: datetime | None = None) -> str | None:
-    age = age_seconds(line,now)
-    if not -2 <= age <= 10:
+    if len(line) > 4096:
         return None
-    if POP in line:
+    stamp = STAMP.match(line)
+    record = stamp and RECORD.fullmatch(line.rstrip(), stamp.end())
+    if not record or not -2 <= age_seconds(line,now) <= 10:
+        return None
+    client, source, message = record.groups()
+    lobby = source == 'TFTLobbySubsystem'
+    if client == 'Standalone' and lobby and message == POP:
         return 'pop'
-    if ACCEPTED in line or ('TFTLobbySubsystem_' in line and line.rstrip().endswith(': Accepted match')):
+    if message == ('Accepted match' if lobby else ACCEPTED):
         return 'accepted'
-    if any(s in line for s in ('Exiting LobbyState[ETFTLobbyState::Matchmaking]',
-                               'Matchmaking Update[MATCHMAKING]', 'Removed from matchmaking')):
+    if message.startswith(('Exiting LobbyState[ETFTLobbyState::Matchmaking]',
+                           'Matchmaking Update[MATCHMAKING]', 'Removed from matchmaking')):
         return 'cancel'
     return None
 
 class LogTail:
     """Follow append-only bytes; never replay pre-existing content on attachment/rotation."""
+    LIMIT = 1024 * 1024
+
     def __init__(self, path: str):
         self.path = Path(path)
         self.identity = None
         self.offset = 0
         self.partial = b''
+        self.discard = False
 
     def read(self) -> list[str]:
         try:
@@ -49,18 +62,35 @@ class LogTail:
                 identity = (st.st_dev, st.st_ino)
                 if identity != self.identity or st.st_size < self.offset:
                     self.identity, self.offset, self.partial = identity, st.st_size, b''
+                    self.discard = False
+                    if self.offset:
+                        f.seek(self.offset - 1)
+                        self.discard = f.read(1) != b'\n'
                     return []
-                # Bound catch-up after sleep or a burst. Partial first line is ignored by parser.
-                if st.st_size - self.offset > 1024 * 1024:
-                    self.offset, self.partial = st.st_size - 1024 * 1024, b''
+                if st.st_size == self.offset:
+                    return []
+                # A burst can leave the read boundary in the middle of a record.
+                if st.st_size - self.offset > self.LIMIT:
+                    self.offset, self.partial = st.st_size - self.LIMIT, b''
+                    f.seek(self.offset - 1)
+                    self.discard = f.read(1) != b'\n'
                 f.seek(self.offset)
-                data = self.partial + f.read(1024 * 1024)
+                chunk = f.read(self.LIMIT)
                 self.offset = f.tell()
-                lines = data.split(b'\n')
+                if self.discard:
+                    _, newline, chunk = chunk.partition(b'\n')
+                    if not newline:
+                        return []
+                    self.discard = False
+                lines = (self.partial + chunk).split(b'\n')
                 self.partial = lines.pop()
-                return [line.decode('utf-8', errors='replace') for line in lines]
+                if len(self.partial) > self.LIMIT:
+                    self.partial = b''
+                    self.discard = True
+                return [line.decode('utf-8', errors='replace') for line in lines
+                        if len(line) <= self.LIMIT]
         except FileNotFoundError:
-            self.identity = None
+            self.identity, self.offset, self.partial, self.discard = None, 0, b'', False
             return []
 
 def locate(frame: np.ndarray, template: np.ndarray, original_size: tuple[int, int], *, fast=False):
@@ -122,7 +152,7 @@ def ready_seconds(line):
     """Use only the current ready check's remaining time, never extend the deadline."""
     if 'AFK_CHECK' not in line or 'remainingAfkMillis' not in line:
         return None
-    match = re.search(r'"remainingAfkMillis"\s*:\s*(\d+)', line.replace(chr(92), ''))
+    match = re.search(r'"remainingAfkMillis"\s*:\s*([0-9]{1,9})(?=\s*(?:[,}]|$))', line.replace(chr(92), ''))
     if not match:
         return None
     return min(10.0, int(match[1])/1000)

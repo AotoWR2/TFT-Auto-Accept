@@ -32,6 +32,8 @@ class WorkerTests(unittest.TestCase):
                     time.sleep(.01)
             def append(text):
                 stamp = datetime.now(timezone.utc).strftime('[%Y.%m.%d-%H.%M.%S:000]')
+                source = 'TFTLobbySubsystem' if text == POP else 'TFTPartiesService'
+                stamp += f'[  9]TFT: [Standalone] {source}_2147482221: '
                 with path.open('a') as f: f.write(stamp+text+'\n')
             def simulate_click(*args, **kwargs):
                 if late:

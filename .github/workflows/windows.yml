@@ -144,10 +144,17 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: scan-report
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: release-source
+          persist-credentials: false
+          sparse-checkout: RELEASE_NOTES.md
+          sparse-checkout-cone-mode: false
       - name: Create a draft for manual review
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           (cd dist && sha256sum --strict -c SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes --notes-file SCAN.md --title "TFT Queue $GITHUB_REF_NAME" dist/* SCAN.md
+          cat release-source/RELEASE_NOTES.md SCAN.md > release.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --notes-file release.md --title "TFT Queue $GITHUB_REF_NAME" dist/* SCAN.md

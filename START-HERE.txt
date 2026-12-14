@@ -1,4 +1,4 @@
-TFT Queue 1.0 | Windows x64
+TFT Queue 1.1 | Windows x64
 
 Install with the setup EXE or extract the entire portable ZIP.
 Open the ? button or press F1 for the visual guide. Keep TFT visible. Start both applications normally.
@@ -17,6 +17,10 @@ Minimized operation is unreliable. Re-capture after changing UI scale or languag
 Settings and diagnostics are in %LOCALAPPDATA%\TFTQueue.
 This unofficial tool is not endorsed by Riot Games.
 
-Version 1.0 can re-aim during movement. Avoid holding mouse buttons.
+Version 1.1 can re-aim during movement. Avoid holding mouse buttons.
 Background targeting is experimental. Keep TFT visible if it fails.
 Activity shows scan timing and whether TFT is visible without focus.
+
+TFT Queue 1.1 is unsigned. Check SIGNING.md and LICENSE in this folder.
+Windows PowerShell verifies the Riot client before monitoring.
+Quit via the tray. Uninstall through Settings > Apps or remove the portable folder.

@@ -38,6 +38,8 @@ gh attestation verify .\TFTQueue-Setup-x64.exe --repo AotoWR2/TFT-Auto-Accept --
 
 Check the source commit against the release tag. Attestations record build origin. They do not provide Windows Authenticode signing.
 
+See the [Code signing policy](SIGNING.md) and [future SignPath setup](security/signpath/README.md).
+
 ## Maintainers
 
 - Store a valid [VirusTotal API key](https://docs.virustotal.com/reference/public-vs-premium-api) in the Actions repository secret `VT_API_KEY`. Respect the license and quota. Public submissions can be shared with security partners. Only tag files intended for public distribution.
@@ -49,3 +51,17 @@ Check the source commit against the release tag. Attestations record build origi
 ## Report an issue
 
 Please avoid posting secrets, personal logs or screenshots containing account information in public issues. For a suspected malicious download, include the release tag, file digest and scanner result.
+
+## Building v1.1
+
+Use a clean project directory with Python 3.12 x64 and Inno Setup 6. The build hashes each staged file, compiles the corresponding checks into Setup and checks the portable archive against the staged files. These checks detect packaging errors and corruption. They cannot authenticate the publisher of an unsigned installer.
+
+The default build is unsigned. To sign locally, use a trusted code-signing certificate with a private key in the Windows personal certificate store and the timestamp URL supplied by its provider.
+
+```powershell
+./build.ps1 -SigningThumbprint $thumbprint -TimestampServer $timestampUrl
+```
+
+With those options the build requires valid timestamped Authenticode signatures on the application and installer. Keep private keys outside the repository. The hosted build currently uses GitHub provenance only.
+
+Before publishing, validate the candidate against a real TFT ready check in Test mode and review scan results. The warning for the original v1.0 installer remains unresolved.

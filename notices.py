@@ -5,9 +5,11 @@ import shutil
 import sys
 
 root = Path(__file__).resolve().parent
-output = root / 'dist/v1.0/TFTQueue/licenses'
+output = root / 'dist/v1.1/TFTQueue/licenses'
 shutil.copytree(root / 'third-party', output, dirs_exist_ok=True)
 shutil.copyfile(Path(sys.base_prefix) / 'LICENSE.txt', output / 'Python.txt')
+for name in ('LICENSE', 'SIGNING.md'):
+    shutil.copyfile(root/name, output.parent/name)
 packages = [line.split('==')[0] for line in (root/'requirements.txt').read_text().splitlines() if line.strip()]
 packages.extend(['shiboken6','PySide6_Essentials','typing_extensions','PyInstaller'])
 info = ['Third-party components and build tools',

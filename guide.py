@@ -1,6 +1,7 @@
 """Offline illustrated onboarding. Only the user's local button crop is displayed."""
 from PySide6.QtCore import Qt, QRectF, QPointF
-from PySide6.QtGui import QPainter, QColor, QPen, QFont, QPixmap, QRadialGradient, QPolygonF
+from profile_data import safe_crop
+from PySide6.QtGui import QImage, QPainter, QColor, QPen, QFont, QPixmap, QRadialGradient, QPolygonF
 from PySide6.QtWidgets import QDialog, QLabel, QPushButton, QVBoxLayout, QHBoxLayout
 
 PAGES = [
@@ -24,7 +25,12 @@ class Guide(QDialog):
         super().__init__(parent)
         self.setWindowTitle('TFT Queue  /  Visual guide')
         self.setFixedWidth(500)
-        self.profile = QPixmap(str(profile)) if profile.exists() else QPixmap()
+        image = safe_crop(profile)
+        self.profile = QPixmap()
+        if image is not None:
+            pixels = image.tobytes()
+            self.profile = QPixmap.fromImage(QImage(pixels, image.width, image.height,
+                                                     image.width*3, QImage.Format_RGB888))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(22,18,22,18)
         layout.setSpacing(12)

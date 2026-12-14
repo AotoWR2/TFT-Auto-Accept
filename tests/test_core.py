@@ -13,12 +13,24 @@ class LogTests(unittest.TestCase):
         self.assertIsNone(ready_seconds('{"remainingAfkMillis":10000}'))
         self.assertEqual(ready_seconds('AFK_CHECK "remainingAfkMillis":0'),0)
 
+    def test_malformed_timers(self):
+        from core import ready_seconds
+        for bad in ['9'*5000, '9'*400, '-1', '123.5', '12xyz', '1e10']:
+            self.assertIsNone(ready_seconds('AFK_CHECK "remainingAfkMillis":'+bad))
+
     def test_only_fresh_exact_pop(self):
         now = datetime.now(timezone.utc)
         prefix = now.strftime('[%Y.%m.%d-%H.%M.%S:000]')
-        self.assertEqual(event(prefix+POP,now),'pop')
+        origin = prefix+'[  9]TFT: [Standalone] TFTLobbySubsystem_2147482221: '
+        self.assertEqual(event(origin+POP,now),'pop')
+        self.assertIsNone(event(prefix+POP,now))
+        self.assertIsNone(event(origin+'Chat: '+POP,now))
+        self.assertIsNone(event(origin+POP+' extra',now))
+        self.assertIsNone(event(origin.replace('LobbySubsystem','PartiesService')+POP,now))
+        self.assertEqual(event(origin+'Accepted match',now),'accepted')
+        self.assertEqual(event(origin.replace('Standalone','Client')+'Exiting LobbyState[ETFTLobbyState::Matchmaking]',now),'cancel')
         self.assertIsNone(event(prefix+'ReadyCheck: Plugin not ready',now))
-        self.assertIsNone(event(prefix+POP,now+timedelta(seconds=30)))
+        self.assertIsNone(event(origin+POP,now+timedelta(seconds=30)))
         self.assertIsNone(event(POP,now))
 
     def test_tail_no_replay_partial_rotation_truncate(self):
@@ -37,6 +49,36 @@ class LogTests(unittest.TestCase):
             self.assertEqual(tail.read(),[])
             path.write_bytes(b'rotated history\n')
             self.assertEqual(tail.read(),[])
+
+    def test_tail_discards_oversized_records_and_resumes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'TFT.log'
+            path.touch()
+            tail = LogTail(str(path))
+            tail.LIMIT = 16
+            tail.read()
+            for chunk in (b'a'*16, b'b'*16, b'c'*16):
+                with path.open('ab') as f:
+                    f.write(chunk)
+                self.assertEqual(tail.read(), [])
+                self.assertLessEqual(len(tail.partial), tail.LIMIT)
+            with path.open('ab') as f:
+                f.write(b'fragment\nfresh\n')
+            self.assertEqual(tail.read(), ['fresh'])
+
+    def test_tail_rejects_fragments_but_keeps_aligned_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'TFT.log'
+            path.write_bytes(b'old unfinished')
+            tail = LogTail(str(path))
+            tail.LIMIT = 8
+            tail.read()
+            for chunk, expected in [(b'end\nnew\n', ['new']), (b'xxbad\nnew\n', ['new']),
+                                    (b'x\nabc\ndef\n', ['abc', 'def']),
+                                    (b'12345678', []), (b'9\nok\n', ['ok'])]:
+                with path.open('ab') as f:
+                    f.write(chunk)
+                self.assertEqual(tail.read(), expected)
 
 class VisionTests(unittest.TestCase):
     def setUp(self):

@@ -1,24 +1,17 @@
-# TFT Queue 1.0
+# TFT Queue 1.1
 
-> [!WARNING]
-> **v1.0 installer** — On 14 December 2026, McAfee Scanner flagged both identical installer downloads as `Ti!2F6FF4BC824C` on [VirusTotal (1/60)](https://www.virustotal.com/gui/file/2f6ff4bc824ce9d04c80aa076b7c2f930eab02d53b2fd370b8baddce3fefb8a6). The cause is unresolved. Avoid running the installer pending review. The [ZIP report (0/60)](https://www.virustotal.com/gui/file/4c29f0db80a4180ae4806a97d3ff4d08719cbb51f8853313f8e9b06edc646fb1) does not cover every file inside the archive.
+This Windows release checks the TFT client's Riot signature and executable metadata before interacting with the window. It also checks for overlapping windows during capture, validates saved button images and ignores malformed or unrelated queue messages.
 
-TFT Queue watches the standalone TFT client’s local log for a queue pop, finds your captured Accept button and checks whether the match was accepted. This release packages the queue behavior tested in v0.9.
+## Install or upgrade
 
-## Windows 10 and 11 x64
+Quit TFT Queue from the tray before upgrading. Choose **TFTQueue-Setup-x64.exe** for a per-user installation or extract the entire **TFTQueue-1.1-portable-x64.zip**. Both editions require Windows 10 or 11 x64. Keep Windows PowerShell available for signature checks.
 
-Quit any older copy from the system tray first. Your saved capture and settings carry over on the same PC.
+Open the guide with **F1** and try **Test mode** first. If your previous capture fails validation, capture Accept again. Keep TFT visible. Covered or minimized windows can still fail. Press **F9** to stop monitoring.
 
-- **TFTQueue-1.0-Setup-x64.exe** installs for your Windows account and adds a Start menu entry.
-- **TFTQueue-1.0-portable-x64.zip** runs without installation. Extract the whole ZIP and open TFTQueue.exe.
-- **SHA256SUMS.txt** lists the checksums for both downloads.
+## Security and verification
 
-Both editions include Python. The executables are unsigned, so Windows may show a warning.
+The Windows files are unsigned. The installer verifies the SHA-256 digest of each installed file. Check the release manifest and scan reports before running the app. A scan cannot guarantee safety. The v1.0 installer warning remains unresolved and applies to a different file.
 
-## First use
+[Code signing policy](https://github.com/AotoWR2/TFT-Auto-Accept/blob/main/SIGNING.md) · [Verification instructions](https://github.com/AotoWR2/TFT-Auto-Accept/blob/main/SECURITY.md) · [MIT license](https://github.com/AotoWR2/TFT-Auto-Accept/blob/v1.1/LICENSE)
 
-Press **F1** for the illustrated guide. Capture Accept on your own PC and try Test mode before allowing clicks. Monitoring starts off and Test mode starts enabled each time you launch. Press **F9** to stop monitoring.
-
-Keep TFT visible for best results. The app can bring TFT forward and move the pointer. In live testing, TFT accepted without focus after becoming visible. Fully covered and minimized operation remains unreliable.
-
-This is an unofficial tool. Review Riot’s terms before using automation.
+TFT Queue is an independent project. Riot Games has not approved this automation. Use may carry account risk. Review [Riot’s terms](https://www.riotgames.com/en/terms-of-service) before using it.

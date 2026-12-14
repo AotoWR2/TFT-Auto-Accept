@@ -1,9 +1,14 @@
 """Small Win32 boundary: identify TFT, restore its window, capture, guarded mouse input."""
+from functools import lru_cache
+import os
+from pathlib import Path
+import subprocess
 import ctypes as C
 import time
 from ctypes import wintypes as W
 import numpy as np
 from PIL import ImageGrab
+from client_capture import client_pixels
 
 user = C.WinDLL('user32', use_last_error=True)
 kernel = C.WinDLL('kernel32', use_last_error=True)
@@ -25,6 +30,77 @@ user.GetClientRect.argtypes = [W.HWND,C.POINTER(W.RECT)]
 user.ClientToScreen.argtypes = [W.HWND,C.POINTER(W.POINT)]
 user.GetWindowThreadProcessId.argtypes = [W.HWND,C.POINTER(W.DWORD)]
 
+@lru_cache(maxsize=32)
+def _signed_client(path, identity):
+    # Only the OS-provided PowerShell is used. The file name is passed as data.
+    system = C.create_unicode_buffer(32768)
+    if not kernel.GetSystemDirectoryW(system, len(system)):
+        raise OSError('Windows system directory unavailable')
+    shell = Path(system.value) / 'WindowsPowerShell/v1.0/powershell.exe'
+    script = r"""
+$ErrorActionPreference = 'Stop'
+$file = Get-Item -LiteralPath $env:TFT_VERIFIED_PATH
+$signature = Microsoft.PowerShell.Security\Get-AuthenticodeSignature -LiteralPath $file.FullName
+if ($signature.Status -ne 'Valid') {exit 1}
+$publisher = $signature.SignerCertificate.GetNameInfo('SimpleName', $false)
+if ($publisher -ne 'Riot Games, Inc.') {exit 1}
+$expected = if ($file.Name -eq 'TFTClient.exe') {'BootstrapPackagedGame-Win64-Shipping.exe'} else {'TFTClient-Win64-Shipping.exe'}
+if ($file.VersionInfo.OriginalFilename -ne $expected) {exit 1}
+exit 0
+"""
+    result = subprocess.run([str(shell), '-NoProfile', '-NonInteractive', '-Command', script],
+                            env=dict(os.environ, TFT_VERIFIED_PATH=path,
+                                     PSModulePath=str(shell.parent / 'Modules')),
+                            cwd=system.value, stdin=subprocess.DEVNULL,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            timeout=8, creationflags=subprocess.CREATE_NO_WINDOW)
+    return result.returncode == 0
+
+
+def trusted_client(path):
+    if Path(path).name.lower() not in ('tftclient-win64-shipping.exe','tftclient.exe'):
+        return False
+    try:
+        info = os.stat(path)
+        key = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+        return _signed_client(path, key)
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def unobstructed(hwnd, rect):
+    """Reject desktop crops if any visible window above TFT overlaps its client."""
+    x,y,w,h = rect
+    reached = False
+    callback = C.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
+    def visit(other, _):
+        nonlocal reached
+        if other == hwnd:
+            reached = True
+            return False
+        if not user.IsWindowVisible(other) or user.IsIconic(other):
+            return True
+        area = W.RECT()
+        if not user.GetWindowRect(other,C.byref(area)):
+            return False
+        return area.right <= x or area.left >= x+w or area.bottom <= y or area.top >= y+h
+    user.EnumWindows(callback(visit),0)
+    return reached
+
+
+def _desktop_frame(hwnd, rect):
+    x,y,w,h = rect
+    def clear():
+        return (visible_at(hwnd,(w//2,h//2),rect) and unobstructed(hwnd,rect)
+                and find_window() == hwnd)
+    if not clear():
+        raise OSError('TFT is covered or unavailable')
+    frame = client_pixels(hwnd,w,h)
+    if not clear():
+        raise OSError('TFT moved or became covered')
+    return frame,rect
+
+
 def find_window():
     found = []
     callback = C.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
@@ -39,8 +115,11 @@ def find_window():
                 size = W.DWORD(32768)
                 path = C.create_unicode_buffer(size.value)
                 if kernel.QueryFullProcessImageNameW(handle,0,path,C.byref(size)):
-                    if path.value.lower().split('\\')[-1] in ('tftclient-win64-shipping.exe','tftclient.exe'):
-                        rect = bounds(hwnd)
+                    if trusted_client(path.value):
+                        try:
+                            rect = bounds(hwnd)
+                        except OSError:
+                            return True
                         if rect[2] > 300 and rect[3] > 200:
                             found.append(hwnd)
             finally:
@@ -78,13 +157,15 @@ def background_capture(hwnd):
     outer = W.RECT()
     if not user.GetWindowRect(hwnd,C.byref(outer)):
         raise OSError('TFT window unavailable')
+    if find_window() != hwnd:
+        raise OSError('TFT identity changed')
     image = ImageGrab.grab(window=hwnd)
     if image.size != (w,h):
         if image.size != (outer.right-outer.left,outer.bottom-outer.top):
             raise OSError('Cannot map background capture to TFT')
         left,top = x-outer.left,y-outer.top
         image = image.crop((left,top,left+w,top+h))
-    if user.IsIconic(hwnd) or bounds(hwnd)!=rect:
+    if user.IsIconic(hwnd) or bounds(hwnd)!=rect or find_window()!=hwnd:
         raise OSError('TFT moved during capture')
     return np.array(image),rect
 
@@ -124,22 +205,21 @@ def visible_at(hwnd, point, rect):
 
 
 def visible_capture(hwnd):
-    # A restored window can be visible while the shell still has keyboard focus.
-    rect = bounds(hwnd)
-    x,y,w,h = rect
-    if not visible_at(hwnd,(w//2,h//2),rect):
-        raise OSError('TFT center is covered')
-    frame = np.array(ImageGrab.grab(bbox=(x,y,x+w,y+h), all_screens=True))
-    if not visible_at(hwnd,(w//2,h//2),rect):
-        raise OSError('TFT moved or became covered')
-    return frame,rect
+    return _desktop_frame(hwnd, bounds(hwnd))
 
 
 def capture(hwnd):
-    x,y,w,h = bounds(hwnd)
+    rect = bounds(hwnd)
     if user.GetForegroundWindow()!=hwnd or user.IsIconic(hwnd):
         raise OSError('TFT must be foreground to inspect its button')
-    return np.array(ImageGrab.grab(bbox=(x,y,x+w,y+h), all_screens=True)), (x,y,w,h)
+    try:
+        result = _desktop_frame(hwnd, rect)
+    except OSError:
+        result = background_capture(hwnd)
+    if user.GetForegroundWindow()!=hwnd or result[1]!=rect:
+        raise OSError('TFT moved or lost focus during capture')
+    return result
+
 
 class MouseInput(C.Structure):
     _fields_ = [('dx',W.LONG),('dy',W.LONG),('mouseData',W.DWORD),('dwFlags',W.DWORD),('time',W.DWORD),('dwExtraInfo',C.c_size_t)]
@@ -185,7 +265,7 @@ def send_mouse(flags, dx=0, dy=0):
         raise ValueError('Unsupported compatibility mouse event')
 
 def click(hwnd, point, expected_bounds, cancel=None, verify=None):
-    if user.GetForegroundWindow()!=hwnd or bounds(hwnd)!=expected_bounds:
+    if find_window()!=hwnd or user.GetForegroundWindow()!=hwnd or bounds(hwnd)!=expected_bounds:
         return False
     if busy():
         return False
@@ -209,7 +289,7 @@ def click(hwnd, point, expected_bounds, cancel=None, verify=None):
     if verify is not None and not verify():
         return False
     def guarded():
-        return (user.GetForegroundWindow()==hwnd and bounds(hwnd)==expected_bounds
+        return (find_window()==hwnd and user.GetForegroundWindow()==hwnd and bounds(hwnd)==expected_bounds
                 and user.GetAncestor(user.WindowFromPoint(W.POINT(px,py)),2)==hwnd
                 and not busy() and not (cancel is not None and cancel.is_set()))
     if not guarded():
@@ -223,6 +303,8 @@ def click(hwnd, point, expected_bounds, cancel=None, verify=None):
     if not on_target():
         if not user.SetCursorPos(px,py) or not guarded() or not on_target():
             return False
+    if not guarded() or not on_target():
+        return False
     send_mouse(2)
     try:
         if cancel is not None:

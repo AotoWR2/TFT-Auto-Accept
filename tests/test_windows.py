@@ -3,9 +3,9 @@ from unittest.mock import Mock, patch
 import windows as win
 
 class MouseTests(unittest.TestCase):
-    def run_click(self, wrong_cursor=False, interrupted=False, lose_focus=False, recover=False):
+    def run_click(self, wrong_cursor=False, interrupted=False, lose_focus=False, recover=False, identities=None):
         fake = Mock()
-        fake.GetForegroundWindow.side_effect = [123,999 if lose_focus else 123,123]
+        fake.GetForegroundWindow.side_effect = [123,999 if lose_focus else 123,123,123]
         fake.GetAsyncKeyState.return_value = 0
         fake.GetAncestor.return_value = 123
         fake.GetSystemMetrics.side_effect = [-1920,0,4480,1440]
@@ -21,9 +21,15 @@ class MouseTests(unittest.TestCase):
         cancel=Mock()
         cancel.wait.side_effect=[interrupted,False]
         cancel.is_set.return_value=False
-        with patch.object(win,'user',fake),patch.object(win,'bounds',return_value=(-1900,0,1920,1080)):
+        with patch.object(win,'find_window',return_value=123,side_effect=identities),patch.object(win,'user',fake),patch.object(win,'bounds',return_value=(-1900,0,1920,1080)):
             result=win.click(123,(500,400),(-1900,0,1920,1080),cancel)
         return result,events,cancel
+
+    def test_untrusted_or_changed_window(self):
+        for handles, sent in [([None], []), ([123, 456], [0xC001])]:
+            result, events, _ = self.run_click(identities=handles)
+            self.assertFalse(result)
+            self.assertEqual([x[0] for x in events], sent)
 
     def test_move_settle_press_release_negative_monitor(self):
         result,events,cancel=self.run_click()

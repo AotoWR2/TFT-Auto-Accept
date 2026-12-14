@@ -5,7 +5,7 @@
 
 [![Download latest Windows installer (x64)](download.svg)](https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest/download/TFTQueue-Setup-x64.exe)
 
-[Verify your download](https://aotowr2.github.io/TFT-Auto-Accept/#verify) · [Scan history and VirusTotal links](SECURITY.md) · [Windows builds](https://github.com/AotoWR2/TFT-Auto-Accept/actions/workflows/windows.yml)
+[Code signing policy](SIGNING.md) · [MIT license](LICENSE) · [Verify your download](https://aotowr2.github.io/TFT-Auto-Accept/#verify) · [Scan history and VirusTotal links](SECURITY.md) · [Windows builds](https://github.com/AotoWR2/TFT-Auto-Accept/actions/workflows/windows.yml)
 
 **TFT Queue** is a free Windows tool that automatically accepts matches in the standalone Teamfight Tactics client. You join the queue yourself. When a match is found, the tool checks the local TFT log, finds your captured Accept button on screen and clicks it if you’ve enabled automatic clicks.
 
@@ -58,6 +58,12 @@ The Windows installer and portable ZIP include Python. You only need to install 
 - The capture, preferences and diagnostics stay under `%LOCALAPPDATA%\TFTQueue`. Clear empties the visible activity list. Uninstall through Windows Settings → Apps. Remove the settings folder separately to reset the profile.
 - This is an unofficial project with no Riot Games endorsement. Check [Riot's terms](https://www.riotgames.com/en/terms-of-service) before using automation.
 
+## v1.1 safety checks
+
+The current source requires a valid Riot signature and matching executable metadata for TFT. It checks these through Windows PowerShell with profiles disabled. Verification may take a moment after TFT starts or updates. If Windows cannot verify the client, the app waits without clicking. A renamed or unsigned client is unsupported.
+
+Use a local .log file. The monitor accepts only fresh standalone lobby messages for a new popup. Corrupt settings or invalid button images may require a new capture. Window overlays can prevent detection. The app checks for overlap before and after reading client pixels and can fall back to a window-only image. Keep unrelated windows off the client during setup. Press F9 to stop.
+
 ## Run and build from source
 
 Use Windows x64, Python 3.12 x64 with the Python launcher, and PowerShell. Run `./run.ps1` to create the virtual environment, install dependencies and start the app.
@@ -66,12 +72,14 @@ Run the suite with `./.venv/Scripts/python.exe -m unittest discover -s tests -v`
 
 To build both downloads, install Inno Setup 6 and run `./build.ps1`. The script runs the tests, bundles the app with PyInstaller and generates the installer and portable ZIP in `dist/`. For releases, follow the [security and publishing instructions](SECURITY.md#maintainers). The workflow checks both downloads and prepares a draft for review.
 
-## Background use in 1.0
+## Background use
 
 The tool requests restoration and foreground focus on a fresh ready check. If TFT is visible without focus, it scans the visible client area and checks that TFT owns the target. For a covered window it tries a window-only capture. Both background paths send messages only to the TFT window. Activity includes scan numbers, elapsed time and capture mode. The expected button size is checked first, with periodic full searches across all scales. Activity labels this as “TFT window (background)”. The game may return a blank image or ignore window messages. A minimized client still has to restore. Keep TFT visible for the most reliable operation.
 
 Live tests of the same queue logic in v0.9 confirmed acceptance while TFT was visible without focus. In the covered-window test, TFT became visible before acceptance. Acceptance while fully covered or minimized remains unverified.
 
-## Third-party software
+## License and third-party software
+
+The [MIT license](LICENSE) covers original TFT Queue code. Third-party components and Riot Games assets and trademarks remain subject to their own terms.
 
 The Windows packages include dependency notices and license texts in the `licenses` folder. These apply to their respective components.
