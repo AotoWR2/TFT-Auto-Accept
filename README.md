@@ -2,6 +2,8 @@
 
 [![Download latest Windows installer (x64)](download.svg)](https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest/download/TFTQueue-Setup-x64.exe)
 
+[Verify your download](https://aotowr2.github.io/TFT-Auto-Accept/#verify) · [Scan history and VirusTotal links](SECURITY.md) · [Windows builds](https://github.com/AotoWR2/TFT-Auto-Accept/actions/workflows/windows.yml)
+
 **TFT Queue** is a free Windows tool that automatically accepts matches in the standalone Teamfight Tactics client. You join the queue yourself. When a match is found, the tool checks the local TFT log, finds your captured Accept button on screen and clicks it if you’ve enabled automatic clicks.
 
 [Website and setup guide](https://aotowr2.github.io/TFT-Auto-Accept/) · [Latest release](https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest) · [FAQ](#faq)
@@ -59,7 +61,7 @@ Use Windows x64, Python 3.12 x64 with the Python launcher, and PowerShell. Run `
 
 Run the suite with `./.venv/Scripts/python.exe -m unittest discover -s tests -v`. The tests use simulated logs and mocked mouse input.
 
-To build both downloads, install Inno Setup 6 and run `./build.ps1`. The script runs the tests, bundles the app with PyInstaller and generates the installer and portable ZIP in `dist/`. Attach `TFTQueue-Setup-x64.exe` and the portable ZIP to each GitHub Release. Keep that exact installer filename so the download button works. The versioned EXE is an identical copy.
+To build both downloads, install Inno Setup 6 and run `./build.ps1`. The script runs the tests, bundles the app with PyInstaller and generates the installer and portable ZIP in `dist/`. For releases, follow the [security and publishing instructions](SECURITY.md#maintainers). The workflow checks both downloads and prepares a draft for review.
 
 ## Background use in 1.0
 

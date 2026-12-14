@@ -51,3 +51,11 @@ footer{gap:15px}
 footer span{width:100%}
 }
 @media(max-width:380px){nav{gap:10px;font-size:13px}.brand img{display:none}.button{font-size:16px}}
+.verify,#verify a{color:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.verify{display:block;width:fit-content;margin-top:12px}
+#verify p{max-width:72ch}
+#verify input{display:block;max-width:100%;margin-top:12px;color:#ccd9ed}
+#verify input::file-selector-button{padding:10px 16px;border:0;border-radius:7px;background:var(--mint);color:#082120;cursor:pointer;font-weight:700}
+#verify input:disabled::file-selector-button{opacity:.5}
+#reports{display:flex;flex-wrap:wrap;gap:12px 24px}
+@media(max-width:800px){.verify{margin-inline:auto}}

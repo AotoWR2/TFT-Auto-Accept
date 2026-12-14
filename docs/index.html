@@ -14,6 +14,7 @@
 <meta property="og:url" content="https://aotowr2.github.io/TFT-Auto-Accept/">
 <meta property="og:image" content="https://aotowr2.github.io/TFT-Auto-Accept/preview.png">
 <link rel="stylesheet" href="style.css">
+<script defer src="verify.js"></script>
 </head>
 <body>
 <header><nav><a class="brand" href="./"><img src="mark.svg" width="36" height="36" alt="">TFT Queue</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/AotoWR2/TFT-Auto-Accept">GitHub ↗</a></nav></header>
@@ -24,9 +25,19 @@
 <p class="intro">Join the queue yourself. When a match pops up, TFT Queue finds the Accept button and clicks it for you.</p>
 <a class="button" href="https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest/download/TFTQueue-Setup-x64.exe"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Download for Windows</a>
 <p class="meta">Free · Windows 10 / 11 x64 · Unsigned installer</p>
-<a class="more" href="https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest">Portable ZIP &amp; release notes ↗</a>
+<a class="more" href="https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest">Portable ZIP &amp; release notes ↗</a><a class="verify" href="#verify">Verify download ↓</a>
 </div>
 <div class="stage"><img src="preview.png" width="416" height="528" alt="TFT Queue on first launch with Auto-accept off and Test mode checked"></div></section>
+<section id="verify">
+<small>Download security</small><h2>Verify your download</h2>
+<p>Compare your file with GitHub’s SHA-256 checksum before opening it. Your browser checks the file locally. A match confirms the file is identical to the release. It cannot rule out malware.</p>
+<label for="file">Choose an installer or portable ZIP</label>
+<input id="file" type="file" disabled accept=".exe,.zip">
+<p id="result" role="status">Automatic checks require JavaScript and access to GitHub.</p>
+<a href="https://github.com/AotoWR2/TFT-Auto-Accept/blob/main/SECURITY.md">Manual verification and scan history ↗</a>
+<p id="reports"></p>
+<p>VirusTotal lookups use the published file hashes. Reports may be unavailable until analysis finishes. Never disable antivirus to install TFT Queue.</p>
+</section>
 <section id="setup"><div><small>First run</small><h2>Set up auto-accept</h2>
 <ol><li><b>Capture the button</b>Open TFT Queue and select <strong>Capture Accept on next queue pop</strong>. Queue with TFT visible. Drag around the label and border as shown. The timer keeps running, so accept this match yourself.</li>
 <li><b>Check detection</b>Turn on Auto-accept with Test mode checked. On the next queue pop, look for “TEST: Accept located” in Activity. Accept manually again.</li>
