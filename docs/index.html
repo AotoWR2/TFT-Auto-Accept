@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TFT Auto Accept for Windows | TFT Queue for Teamfight Tactics</title>
+<meta name="description" content="Automatically accept matches in the standalone Teamfight Tactics client. Download TFT Queue for Windows 10 and 11, capture the Accept button and try test mode.">
+<link rel="canonical" href="https://aotowr2.github.io/TFT-Auto-Accept/">
+<link rel="icon" href="mark.svg">
+<meta property="og:title" content="TFT Queue • TFT Auto Accept for Windows">
+<meta property="og:description" content="A free auto-accept tool for the standalone Teamfight Tactics client. Try detection before enabling clicks.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aotowr2.github.io/TFT-Auto-Accept/">
+<meta property="og:image" content="https://aotowr2.github.io/TFT-Auto-Accept/preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav><a class="brand" href="./"><img src="mark.svg" width="36" height="36" alt="">TFT Queue</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/AotoWR2/TFT-Auto-Accept">GitHub ↗</a></nav></header>
+<main>
+<section class="hero"><div>
+<small>Teamfight Tactics &nbsp; / &nbsp; Standalone client</small>
+<h1>TFT Auto<br><em>Accept</em></h1>
+<p class="intro">Join the queue yourself. When a match pops up, TFT Queue finds the Accept button and clicks it for you.</p>
+<a class="button" href="https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest/download/TFTQueue-Setup-x64.exe"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Download for Windows</a>
+<p class="meta">Free · Windows 10 / 11 x64 · Unsigned installer</p>
+<a class="more" href="https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest">Portable ZIP &amp; release notes ↗</a>
+</div>
+<div class="stage"><img src="preview.png" width="416" height="528" alt="TFT Queue on first launch with Auto-accept off and Test mode checked"></div></section>
+<section id="setup"><div><small>First run</small><h2>Set up auto-accept</h2>
+<ol><li><b>Capture the button</b>Open TFT Queue and select <strong>Capture Accept on next queue pop</strong>. Queue with TFT visible. Drag around the label and border as shown. The timer keeps running, so accept this match yourself.</li>
+<li><b>Check detection</b>Turn on Auto-accept with Test mode checked. On the next queue pop, look for “TEST: Accept located” in Activity. Accept manually again.</li>
+<li><b>Enable clicks</b>Turn monitoring off, clear Test mode and turn monitoring back on. Press <kbd>F9</kbd> to stop or <kbd>F1</kbd> for the illustrated guide.</li></ol></div>
+<img src="guide-preview.png" loading="lazy" width="500" height="514" alt="Capture just the Accept label and its border, leaving the countdown and outer ring outside your selection"></section>
+<section id="faq"><small>FAQ</small><h2>Common questions</h2>
+<details><summary>Which TFT client does it support?</summary><p>TFT Queue is designed for the standalone Teamfight Tactics client on Windows. The League of Legends client is unsupported.</p></details>
+<details><summary>How does it detect a match?</summary><p>The app watches for a new ready check in the local TFT log, then compares the screen with your saved button. It checks the log or looks for an accepted message to confirm success. It can take focus and move your pointer.</p></details>
+<details><summary>Can I minimize TFT?</summary><p>Keep TFT visible. It can work without focus, but restoring a minimized window or detecting a fully covered button can fail.</p></details>
+<details><summary>Do I need Python or a Riot API key?</summary><p>No. The installer and portable ZIP bundle Python and the tool reads local files. Extract the entire ZIP before starting the portable version.</p></details>
+<details><summary>Why did detection stop working?</summary><p>Capture Accept again after changing language, display scaling or UI size. Each PC needs its own capture. Monitoring starts off and Test mode starts enabled each time you launch.</p></details>
+<details><summary>Is TFT Queue approved by Riot Games?</summary><p>This is an unofficial project. No Riot approval is claimed. Review <a href="https://www.riotgames.com/en/terms-of-service">Riot’s terms</a> before using automation.</p></details>
+</section></main>
+<footer><span>TFT Queue by AotoWR2 · Unofficial tool</span><a href="https://github.com/AotoWR2/TFT-Auto-Accept">Source code ↗</a><a href="https://github.com/AotoWR2/TFT-Auto-Accept/issues">Report an issue ↗</a></footer>
+</body></html>

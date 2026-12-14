@@ -1,8 +1,10 @@
-# TFT Queue
+# TFT Auto Accept for Teamfight Tactics
 
-[![Download latest Windows installer (x64)](download.svg)](https://github.com/AotoWR2/TFT-Queue/releases/latest/download/TFTQueue-Setup-x64.exe)
+[![Download latest Windows installer (x64)](download.svg)](https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest/download/TFTQueue-Setup-x64.exe)
 
-A Windows companion for standalone Teamfight Tactics. It watches new queue events in TFT's local log, visually locates your captured Accept button and checks the log for confirmation. Test mode lets you verify detection before allowing clicks.
+**TFT Queue** is a free Windows tool that automatically accepts matches in the standalone Teamfight Tactics client. You join the queue yourself. When a match is found, the tool checks the local TFT log, finds your captured Accept button on screen and clicks it if you’ve enabled automatic clicks.
+
+[Website and setup guide](https://aotowr2.github.io/TFT-Auto-Accept/) · [Latest release](https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest) · [FAQ](#faq)
 
 ![TFT Queue 1.0 on first launch](preview.png)
 
@@ -10,7 +12,7 @@ A Windows companion for standalone Teamfight Tactics. It watches new queue event
 
 Use the download button above for the latest Windows installer. Setup installs for the current Windows user with a Start menu entry and optional desktop shortcut. Python is bundled. The executable is unsigned.
 
-For portable use, extract the portable ZIP from the [latest release](https://github.com/AotoWR2/TFT-Queue/releases/latest) completely. Keep the executable beside its `_internal` folder. Exit any older copy from the tray first. Both editions share the same local settings.
+For portable use, extract the portable ZIP from the [latest release](https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest) completely. Keep the executable beside its `_internal` folder. Exit any older copy from the tray first. Both editions share the same local settings.
 
 ## First queue
 
@@ -24,6 +26,24 @@ Select **?** or press **F1** for the four-step illustrated guide. Its second pag
 4. Switch monitoring off, uncheck Test mode and switch monitoring on again to allow clicks. Activity reports whether TFT confirmed acceptance.
 
 **F8** captures a visible TFT window while monitoring is off. **F9** stops monitoring. Closing the window hides it in the tray. Use **Quit** to exit. Each launch starts inactive with Test mode enabled.
+
+## FAQ
+
+### Does TFT auto accept work with the standalone client?
+
+Yes. TFT Queue reads the standalone client’s local log. It doesn’t support the League of Legends client.
+
+### Can I try it without automatic clicks?
+
+Yes. Leave Test mode checked and enable Auto-accept. The Activity panel reports when it finds the button. You still need to accept the match yourself.
+
+### Does TFT need to stay in the foreground?
+
+TFT can be visible without focus. Minimized and fully covered windows are unreliable. Keep TFT visible and the desktop unlocked for best results.
+
+### Do I need Python?
+
+The Windows installer and portable ZIP include Python. You only need to install Python separately to run or build from source.
 
 ## Limitations and data
 
