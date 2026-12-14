@@ -59,3 +59,4 @@ footer span{width:100%}
 #verify input:disabled::file-selector-button{opacity:.5}
 #reports{display:flex;flex-wrap:wrap;gap:12px 24px}
 @media(max-width:800px){.verify{margin-inline:auto}}
+.notice{font-size:15px;color:#ffe7c0;background:#30251d;border-left:3px solid #ffc669;padding:12px 16px;text-align:left}.notice a{text-decoration:underline;color:inherit}

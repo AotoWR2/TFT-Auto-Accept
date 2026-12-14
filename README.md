@@ -1,5 +1,8 @@
 # TFT Auto Accept for Teamfight Tactics
 
+> [!WARNING]
+> **v1.0 installer** — On 14 December 2026, McAfee Scanner flagged both identical installer downloads as `Ti!2F6FF4BC824C` on [VirusTotal (1/60)](https://www.virustotal.com/gui/file/2f6ff4bc824ce9d04c80aa076b7c2f930eab02d53b2fd370b8baddce3fefb8a6). The cause is unresolved. Avoid running the installer pending review. The [ZIP report (0/60)](https://www.virustotal.com/gui/file/4c29f0db80a4180ae4806a97d3ff4d08719cbb51f8853313f8e9b06edc646fb1) does not cover every file inside the archive.
+
 [![Download latest Windows installer (x64)](download.svg)](https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest/download/TFTQueue-Setup-x64.exe)
 
 [Verify your download](https://aotowr2.github.io/TFT-Auto-Accept/#verify) · [Scan history and VirusTotal links](SECURITY.md) · [Windows builds](https://github.com/AotoWR2/TFT-Auto-Accept/actions/workflows/windows.yml)

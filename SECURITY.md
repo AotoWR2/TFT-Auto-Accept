@@ -1,5 +1,8 @@
 # Verifying TFT Queue
 
+> [!WARNING]
+> **v1.0 installer** — On 14 December 2026, McAfee Scanner flagged both identical installer downloads as `Ti!2F6FF4BC824C` on [VirusTotal (1/60)](https://www.virustotal.com/gui/file/2f6ff4bc824ce9d04c80aa076b7c2f930eab02d53b2fd370b8baddce3fefb8a6). The cause is unresolved. Avoid running the installer pending review. The [ZIP report (0/60)](https://www.virustotal.com/gui/file/4c29f0db80a4180ae4806a97d3ff4d08719cbb51f8853313f8e9b06edc646fb1) does not cover every file inside the archive.
+
 Use the [official release](https://github.com/AotoWR2/TFT-Auto-Accept/releases/latest) and scan the downloaded file with your antivirus before opening it. Keep Windows security protections enabled. TFT Queue can read local log files, capture the screen, move the pointer and click. Only run software you trust.
 
 ## Check the downloaded bytes
@@ -16,7 +19,7 @@ Compare the entire value against the SHA-256 digest on GitHub for that exact ver
 
 ## Original v1.0 release
 
-Microsoft Defender found no threats in these two files on 14 December 2026. Both public installer names have the same digest. The original Windows binaries are unsigned and were built locally before GitHub Actions was added. Later test builds have different digests.
+Microsoft Defender found no threats in these two files or the verified extracted portable folder on 14 December 2026. Both public installer names have the same digest. The original Windows binaries are unsigned and were built locally before GitHub Actions was added. Later test builds have different digests.
 
 | Download | SHA-256 and VirusTotal lookup |
 | --- | --- |
