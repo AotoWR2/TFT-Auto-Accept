@@ -100,7 +100,7 @@ jobs:
       ((inputs.scan_v1 && github.ref == 'refs/heads/main') ||
       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success'))
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     concurrency: virustotal
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -124,6 +124,7 @@ jobs:
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
         run: python3 security/scan.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('SCAN.md') != ''
         with:
           name: scan-report
           path: SCAN.md

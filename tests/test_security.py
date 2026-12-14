@@ -54,11 +54,27 @@ class ReleaseTests(unittest.TestCase):
                     patch.object(scan, 'Path', return_value=report), patch.object(scan.time, 'sleep'), \
                     patch.object(scan, 'scan') as check, patch('builtins.print'):
                 for stats in [[0, 1, 50, 0], [1, 0, 50, 0]]:
-                    check.return_value = stats
+                    check.return_value = [(report, "digest", stats)]
                     with self.assertRaises(SystemExit):
                         scan.main()
-                check.return_value = [0, 0, 50, 0]
+                check.return_value = [(report, "digest", [0, 0, 50, 0])]
                 scan.main()
-                check.side_effect = TimeoutError()
-                with self.assertRaises(TimeoutError):
+                check.return_value = [(report, "digest", None)]
+                with self.assertRaises(SystemExit):
                     scan.main()
+
+    def test_submit_both_and_keep_finished_result_on_timeout(self):
+        exe, archive = Path('a.exe'), Path('b.zip')
+        pending = {'data': {'attributes': {'status': 'queued'}}}
+        done = {'data': {'attributes': {'status': 'completed'}}}
+        responses = [{'data': 'one'}, {'data': {'id': 'a'}},
+                     {'data': 'two'}, {'data': {'id': 'b'}}, pending, done]
+        with patch.object(scan, 'request', side_effect=responses) as req, \
+                patch.object(scan.time, 'sleep'), patch('builtins.print'), \
+                patch.object(scan.time, 'monotonic', side_effect=[0, 0, 20, 1501]), \
+                patch.object(scan, 'verdict', return_value=[0, 0, 60, 0]) as verdict:
+            results = list(scan.scan([(exe, 'x'), (archive, 'y')]))
+        self.assertEqual(req.call_args_list[1].args, ('one', exe))
+        self.assertEqual(req.call_args_list[3].args, ('two', archive))
+        verdict.assert_called_once_with(done, 'y')
+        self.assertEqual(results, [(archive, 'y', [0, 0, 60, 0]), (exe, 'x', None)])

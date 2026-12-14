@@ -62,17 +62,32 @@ def verdict(data, digest):
     return counts
 
 
-def scan(path, digest):
-    url = request(API + 'files/upload_url')['data']
-    time.sleep(16)
-    analysis = request(url, path)['data']['id']
-    print(f'{path.name} {REPORT}{digest}', flush=True)
-    for _ in range(25):
-        time.sleep(25)
-        data = request(API + 'analyses/' + quote(analysis, safe=''))
-        if data['data']['attributes']['status'] == 'completed':
-            return verdict(data, digest)
-    raise TimeoutError('No completed report')
+def scan(targets):
+    pending = {}
+    for path, digest in targets:
+        url = request(API + 'files/upload_url')['data']
+        time.sleep(16)
+        analysis = request(url, path)['data']['id']
+        pending[path] = (digest, API + 'analyses/' + quote(analysis, safe=''))
+        print(f'Submitted {path.name} {REPORT}{digest}', flush=True)
+        time.sleep(16)
+
+    # Share one time budget across both files and stay below four requests per minute.
+    deadline = time.monotonic() + 25 * 60
+    while pending:
+        for path, (digest, url) in list(pending.items()):
+            if time.monotonic() >= deadline:
+                for remaining, (sha, _) in pending.items():
+                    yield remaining, sha, None
+                return
+            data = request(url)
+            status = data['data']['attributes']['status']
+            print(f'{path.name} {status}', flush=True)
+            if status == 'completed':
+                del pending[path]
+                yield path, digest, verdict(data, digest)
+            if pending:
+                time.sleep(20)
 
 
 def main():
@@ -81,19 +96,22 @@ def main():
     failed = False
     report = Path('SCAN.md')
     report.write_text('## VirusTotal results at build time\n\nA scan cannot guarantee safety. See the linked reports for current results.\n')
-    for path, digest in files(Path('dist')):
-        malicious, suspicious, undetected, harmless = scan(path, digest)
-        line = (f'\n- [{path.name}]({REPORT}{digest}) — {malicious} malicious, '
-                f'{suspicious} suspicious, {undetected} undetected, {harmless} harmless. '
-                f'SHA-256 `{digest}`\n')
+    for path, digest, counts in scan(files(Path('dist'))):
+        if counts is None:
+            result = 'Timed out before analysis completed'
+            failed = True
+        else:
+            malicious, suspicious, undetected, harmless = counts
+            failed |= bool(malicious or suspicious)
+            result = (f'{malicious} malicious, {suspicious} suspicious, '
+                      f'{undetected} undetected, {harmless} harmless')
+        line = f'\n- [{path.name}]({REPORT}{digest}) - {result}. SHA-256 `{digest}`\n'
         print(line, flush=True)
         for out in (report, Path(os.environ['GITHUB_STEP_SUMMARY'])):
             with out.open('a', encoding='utf-8') as f:
                 f.write(line)
-        failed |= bool(malicious or suspicious)
-        time.sleep(16)
     if failed:
-        raise SystemExit('Detection reported. Review before release.')
+        raise SystemExit('Detection or incomplete analysis. Review before release.')
 
 
 if __name__ == '__main__':
